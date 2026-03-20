@@ -1,0 +1,8 @@
+{
+  "name": "Xmedia PRO Mobile",
+  "description": "Control remoto, cliente NAS y reproductor multimedia para el ecosistema Xmedia PRO.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}
