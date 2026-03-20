@@ -14,9 +14,10 @@ import { api, Playlist } from '../services/api';
 
 interface PlaylistsProps {
   onPlayFile: (path: string) => void;
+  darkMode: boolean;
 }
 
-export default function Playlists({ onPlayFile }: PlaylistsProps) {
+export default function Playlists({ onPlayFile, darkMode }: PlaylistsProps) {
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   const [loading, setLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
@@ -97,7 +98,7 @@ export default function Playlists({ onPlayFile }: PlaylistsProps) {
         <div className="flex items-center justify-between">
           <button 
             onClick={() => setSelectedPlaylist(null)}
-            className="text-zinc-500 hover:text-zinc-100 flex items-center gap-1 text-sm font-medium"
+            className={`flex items-center gap-1 text-sm font-medium transition-colors ${darkMode ? 'text-zinc-500 hover:text-zinc-100' : 'text-zinc-400 hover:text-zinc-900'}`}
           >
             <ChevronRight className="w-4 h-4 rotate-180" />
             Volver
@@ -110,13 +111,13 @@ export default function Playlists({ onPlayFile }: PlaylistsProps) {
           </button>
         </div>
 
-        <div className="flex items-center gap-4 p-4 bg-zinc-900/50 rounded-2xl border border-zinc-800/50">
+        <div className={`flex items-center gap-4 p-4 rounded-2xl border transition-colors duration-300 ${darkMode ? 'bg-zinc-900/50 border-zinc-800/50' : 'bg-white border-zinc-200 shadow-sm'}`}>
           <div className="w-16 h-16 bg-emerald-500/10 text-emerald-500 rounded-2xl flex items-center justify-center border border-emerald-500/20">
             <ListMusic className="w-8 h-8" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-zinc-100">{selectedPlaylist.name}</h2>
-            <p className="text-xs text-zinc-500 uppercase tracking-widest font-medium">
+            <h2 className={`text-xl font-bold transition-colors duration-300 ${darkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>{selectedPlaylist.name}</h2>
+            <p className={`text-xs uppercase tracking-widest font-medium transition-colors duration-300 ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
               {selectedPlaylist.files.length} Archivos
             </p>
           </div>
@@ -134,15 +135,15 @@ export default function Playlists({ onPlayFile }: PlaylistsProps) {
               {selectedPlaylist.files.map((file, index) => (
                 <div 
                   key={index}
-                  className="flex items-center gap-3 p-3 rounded-xl hover:bg-zinc-900/50 transition-colors cursor-pointer group"
+                  className={`flex items-center gap-3 p-3 rounded-xl transition-colors cursor-pointer group ${darkMode ? 'hover:bg-zinc-900/50' : 'hover:bg-zinc-100'}`}
                   onClick={() => onPlayFile(file)}
                 >
-                  <div className="w-8 h-8 bg-zinc-900 rounded-lg flex items-center justify-center border border-zinc-800 group-hover:bg-emerald-500 group-hover:text-zinc-950 transition-colors">
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-colors ${darkMode ? 'bg-zinc-900 border-zinc-800 group-hover:bg-emerald-500 group-hover:text-zinc-950' : 'bg-zinc-50 border-zinc-200 group-hover:bg-emerald-500 group-hover:text-zinc-950'}`}>
                     <Play className="w-4 h-4 fill-current" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="text-sm font-medium truncate text-zinc-200">{file.split('/').pop()}</h3>
-                    <p className="text-[10px] text-zinc-500 truncate">{file}</p>
+                    <h3 className={`text-sm font-medium truncate transition-colors duration-300 ${darkMode ? 'text-zinc-200' : 'text-zinc-900'}`}>{file.split('/').pop()}</h3>
+                    <p className={`text-[10px] truncate transition-colors duration-300 ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>{file}</p>
                   </div>
                   <button 
                     onClick={(e) => {
@@ -165,7 +166,7 @@ export default function Playlists({ onPlayFile }: PlaylistsProps) {
   return (
     <div className="flex flex-col h-full gap-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold text-zinc-100">Mis Listas</h2>
+        <h2 className={`text-xl font-bold transition-colors duration-300 ${darkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>Mis Listas</h2>
         <button 
           onClick={() => setIsCreating(true)}
           className="p-2 bg-emerald-500 text-zinc-950 rounded-lg hover:bg-emerald-600 transition-colors"
@@ -175,13 +176,13 @@ export default function Playlists({ onPlayFile }: PlaylistsProps) {
       </div>
 
       {isCreating && (
-        <form onSubmit={handleCreatePlaylist} className="bg-zinc-900/50 p-4 rounded-2xl border border-emerald-500/30 flex flex-col gap-3">
+        <form onSubmit={handleCreatePlaylist} className={`p-4 rounded-2xl border flex flex-col gap-3 transition-colors duration-300 ${darkMode ? 'bg-zinc-900/50 border-emerald-500/30' : 'bg-white border-emerald-500/30 shadow-sm'}`}>
           <h3 className="text-xs font-bold uppercase tracking-widest text-emerald-500">Nueva Lista</h3>
           <input 
             type="text"
             autoFocus
             placeholder="Nombre de la lista..."
-            className="bg-zinc-950 border border-zinc-800 rounded-xl py-2.5 px-4 text-sm focus:outline-none focus:border-emerald-500/50 transition-colors"
+            className={`border rounded-xl py-2.5 px-4 text-sm focus:outline-none focus:border-emerald-500/50 transition-colors ${darkMode ? 'bg-zinc-950 border-zinc-800 text-white' : 'bg-zinc-50 border-zinc-200 text-zinc-900'}`}
             value={newPlaylistName}
             onChange={(e) => setNewPlaylistName(e.target.value)}
           />
@@ -221,20 +222,20 @@ export default function Playlists({ onPlayFile }: PlaylistsProps) {
               <div 
                 key={playlist.id}
                 onClick={() => setSelectedPlaylist(playlist)}
-                className="flex items-center justify-between p-4 bg-zinc-900/30 rounded-2xl border border-zinc-800/50 hover:bg-zinc-900/50 transition-colors cursor-pointer group"
+                className={`flex items-center justify-between p-4 rounded-2xl border transition-colors cursor-pointer group ${darkMode ? 'bg-zinc-900/30 border-zinc-800/50 hover:bg-zinc-900/50' : 'bg-white border-zinc-200 hover:bg-zinc-50 shadow-sm'}`}
               >
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-zinc-950 rounded-xl flex items-center justify-center border border-zinc-800 group-hover:border-emerald-500/50 transition-colors">
-                    <ListMusic className="w-6 h-6 text-zinc-500 group-hover:text-emerald-500 transition-colors" />
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center border transition-colors ${darkMode ? 'bg-zinc-950 border-zinc-800 group-hover:border-emerald-500/50' : 'bg-zinc-50 border-zinc-200 group-hover:border-emerald-500/50'}`}>
+                    <ListMusic className={`w-6 h-6 transition-colors ${darkMode ? 'text-zinc-500 group-hover:text-emerald-500' : 'text-zinc-400 group-hover:text-emerald-500'}`} />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-zinc-200">{playlist.name}</h3>
-                    <p className="text-[10px] text-zinc-500 uppercase tracking-widest font-medium">
+                    <h3 className={`text-sm font-bold transition-colors duration-300 ${darkMode ? 'text-zinc-200' : 'text-zinc-900'}`}>{playlist.name}</h3>
+                    <p className={`text-[10px] uppercase tracking-widest font-medium transition-colors duration-300 ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
                       {playlist.files.length} Archivos
                     </p>
                   </div>
                 </div>
-                <ChevronRight className="w-5 h-5 text-zinc-700 group-hover:text-zinc-300 transition-colors" />
+                <ChevronRight className={`w-5 h-5 transition-colors ${darkMode ? 'text-zinc-700 group-hover:text-zinc-300' : 'text-zinc-300 group-hover:text-zinc-600'}`} />
               </div>
             ))}
           </div>

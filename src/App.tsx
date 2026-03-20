@@ -51,6 +51,7 @@ export default function App() {
   const [isConnected, setIsConnected] = useState(false);
   const [currentFile, setCurrentFile] = useState<string | null>(null);
   const [activity, setActivity] = useState<ServerActivity | null>(null);
+  const [darkMode, setDarkMode] = useState(true);
   
   // Battery State
   const [battery, setBattery] = useState<{
@@ -249,7 +250,7 @@ export default function App() {
   const isAdmin = userProfile.role === 'admin';
 
   return (
-    <div className="min-h-screen bg-[#050505] text-white flex flex-col">
+    <div className={`min-h-screen transition-colors duration-300 ${darkMode ? 'bg-[#050505] text-white' : 'bg-zinc-50 text-zinc-900'} flex flex-col`}>
       {/* Setup Mode Banner */}
       {userProfile?.isSetup && (
         <div className="bg-amber-500 text-black px-6 py-2 text-center text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-4">
@@ -265,7 +266,7 @@ export default function App() {
       )}
 
       {/* Header */}
-      <header className="h-16 border-b border-white/5 flex items-center justify-between px-6 bg-[#0a0a0a]/80 backdrop-blur-xl sticky top-0 z-40">
+      <header className={`h-16 border-b flex items-center justify-between px-6 backdrop-blur-xl sticky top-0 z-40 transition-colors duration-300 ${darkMode ? 'bg-[#0a0a0a]/80 border-white/5' : 'bg-white/80 border-zinc-200'}`}>
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 bg-emerald-500/10 rounded-lg flex items-center justify-center">
             <FolderOpen className="w-5 h-5 text-emerald-500" />
@@ -285,7 +286,7 @@ export default function App() {
         
         <div className="flex items-center gap-4">
           {/* Energy & Battery Info */}
-          <div className="hidden sm:flex items-center gap-4 px-4 py-1.5 bg-white/5 rounded-full border border-white/5">
+          <div className={`hidden sm:flex items-center gap-4 px-4 py-1.5 rounded-full border transition-colors duration-300 ${darkMode ? 'bg-white/5 border-white/5' : 'bg-zinc-100 border-zinc-200'}`}>
             <div className="flex items-center gap-1.5">
               <Zap className="w-3 h-3 text-amber-500" />
               <span className="text-[10px] font-mono font-bold text-amber-500/80">{energyConsumption.toFixed(1)}W/h</span>
@@ -293,8 +294,8 @@ export default function App() {
             <div className="w-px h-3 bg-white/10" />
             <div className="flex items-center gap-2">
               <div className="flex flex-col items-end">
-                <span className="text-[10px] font-bold text-white/80">{Math.round(battery.level * 100)}%</span>
-                <span className="text-[8px] font-mono text-white/40 leading-none">
+                <span className={`text-[10px] font-bold ${darkMode ? 'text-white/80' : 'text-zinc-700'}`}>{Math.round(battery.level * 100)}%</span>
+                <span className={`text-[8px] font-mono leading-none ${darkMode ? 'text-white/40' : 'text-zinc-500'}`}>
                   {battery.charging ? 'Cargando' : formatBatteryTime(battery.dischargingTime)}
                 </span>
               </div>
@@ -317,7 +318,7 @@ export default function App() {
           </div>
           <button 
             onClick={handleLogout}
-            className="w-10 h-10 rounded-xl bg-white/5 hover:bg-red-500/10 hover:text-red-500 transition-all flex items-center justify-center group"
+            className={`w-10 h-10 rounded-xl transition-all flex items-center justify-center group ${darkMode ? 'bg-white/5 hover:bg-red-500/10 hover:text-red-500' : 'bg-zinc-100 hover:bg-red-500/10 hover:text-red-500'}`}
           >
             <LogOut className="w-5 h-5 group-hover:scale-110 transition-transform" />
           </button>
@@ -381,15 +382,17 @@ export default function App() {
                   setCurrentFile(file);
                   setActiveTab('media');
                 }} 
+                darkMode={darkMode}
               />
             )}
-            {activeTab === 'media' && <MediaPlayer file={currentFile} />}
+            {activeTab === 'media' && <MediaPlayer file={currentFile} darkMode={darkMode} />}
             {activeTab === 'playlists' && (
               <Playlists 
                 onPlayFile={(file) => {
                   setCurrentFile(file);
                   setActiveTab('media');
                 }} 
+                darkMode={darkMode}
               />
             )}
             {activeTab === 'settings' && (
@@ -397,6 +400,8 @@ export default function App() {
                 profile={userProfile} 
                 onSettingsUpdate={fetchSettings} 
                 onLogout={handleLogout}
+                darkMode={darkMode}
+                onDarkModeToggle={() => setDarkMode(!darkMode)}
               />
             )}
             {activeTab === 'admin' && isAdmin && (
@@ -407,6 +412,7 @@ export default function App() {
                     handleLogout();
                   }
                 }} 
+                darkMode={darkMode}
               />
             )}
           </motion.div>
@@ -414,24 +420,27 @@ export default function App() {
       </main>
 
       {/* Navigation */}
-      <nav className="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#111]/90 backdrop-blur-2xl border border-white/10 rounded-2xl p-2 flex items-center gap-2 shadow-2xl z-50">
+      <nav className={`fixed bottom-6 left-1/2 -translate-x-1/2 backdrop-blur-2xl border rounded-2xl p-2 flex items-center gap-2 shadow-2xl z-50 transition-all duration-300 ${darkMode ? 'bg-[#111]/90 border-white/10' : 'bg-white/90 border-zinc-200 shadow-zinc-200/50'}`}>
         <NavButton 
           active={activeTab === 'files'} 
           onClick={() => setActiveTab('files')}
           icon={<FolderOpen className="w-5 h-5" />}
           label="Files"
+          darkMode={darkMode}
         />
         <NavButton 
           active={activeTab === 'media'} 
           onClick={() => setActiveTab('media')}
           icon={<PlayCircle className="w-5 h-5" />}
           label="Media"
+          darkMode={darkMode}
         />
         <NavButton 
           active={activeTab === 'playlists'} 
           onClick={() => setActiveTab('playlists')}
           icon={<ListMusic className="w-5 h-5" />}
           label="Playlists"
+          darkMode={darkMode}
         />
         {isAdmin && (
           <NavButton 
@@ -439,6 +448,7 @@ export default function App() {
             onClick={() => setActiveTab('admin')}
             icon={<UsersIcon className="w-5 h-5" />}
             label="Admin"
+            darkMode={darkMode}
           />
         )}
         <NavButton 
@@ -446,19 +456,20 @@ export default function App() {
           onClick={() => setActiveTab('settings')}
           icon={<SettingsIcon className="w-5 h-5" />}
           label="Settings"
+          darkMode={darkMode}
         />
       </nav>
     </div>
   );
 }
 
-function NavButton({ active, onClick, icon, label }: { active: boolean, onClick: () => void, icon: React.ReactNode, label: string }) {
+function NavButton({ active, onClick, icon, label, darkMode }: { active: boolean, onClick: () => void, icon: React.ReactNode, label: string, darkMode: boolean }) {
   return (
     <button
       onClick={onClick}
       className={`
         flex flex-col items-center gap-1 px-4 py-2 rounded-xl transition-all relative
-        ${active ? 'text-emerald-500' : 'text-white/40 hover:text-white hover:bg-white/5'}
+        ${active ? 'text-emerald-500' : darkMode ? 'text-white/40 hover:text-white hover:bg-white/5' : 'text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100'}
       `}
     >
       {icon}

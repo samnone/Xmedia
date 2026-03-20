@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { api, UserProfile } from '../services/api';
 
-export default function AdminDashboard({ isSetup, onUserCreated }: { isSetup?: boolean, onUserCreated?: () => void }) {
+export default function AdminDashboard({ isSetup, onUserCreated, darkMode }: { isSetup?: boolean, onUserCreated?: () => void, darkMode?: boolean }) {
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(isSetup || false);
@@ -33,6 +33,13 @@ export default function AdminDashboard({ isSetup, onUserCreated }: { isSetup?: b
   const [deleteConfirm, setDeleteConfirm] = useState<UserProfile | null>(null);
   const [resetPasswordUser, setResetPasswordUser] = useState<UserProfile | null>(null);
   const [resetPasswordValue, setResetPasswordValue] = useState('');
+  const [editPermissionsUser, setEditPermissionsUser] = useState<UserProfile | null>(null);
+  const [editPermissionsValue, setEditPermissionsValue] = useState({
+    images: true,
+    videos: true,
+    audio: true,
+    all: false
+  });
 
   const fetchUsers = async () => {
     try {
@@ -69,6 +76,12 @@ export default function AdminDashboard({ isSetup, onUserCreated }: { isSetup?: b
 
       setNewUsername('');
       setNewPassword('');
+      setNewPermissions({
+        images: true,
+        videos: true,
+        audio: true,
+        all: false
+      });
       setIsAdding(false);
       if (onUserCreated) onUserCreated();
       fetchUsers();
@@ -109,6 +122,22 @@ export default function AdminDashboard({ isSetup, onUserCreated }: { isSetup?: b
     }
   };
 
+  const handleUpdatePermissions = async () => {
+    if (!editPermissionsUser) return;
+    setActionLoading(editPermissionsUser.uid);
+    try {
+      await api.admin.updateUser(editPermissionsUser.uid, {
+        permissions: editPermissionsValue
+      });
+      setEditPermissionsUser(null);
+      fetchUsers();
+    } catch (err) {
+      console.error('Failed to update permissions', err);
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
   const handleDeleteUser = async (uid: string) => {
     setActionLoading(uid);
     try {
@@ -126,11 +155,11 @@ export default function AdminDashboard({ isSetup, onUserCreated }: { isSetup?: b
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-zinc-100 flex items-center gap-2">
+          <h2 className={`text-xl font-bold flex items-center gap-2 transition-colors duration-300 ${darkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>
             <Users className="w-6 h-6 text-emerald-500" />
             {isSetup ? 'Configuración Inicial' : 'Gestión de Usuarios'}
           </h2>
-          <p className="text-xs text-zinc-500 mt-1">
+          <p className={`text-xs mt-1 transition-colors duration-300 ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
             {isSetup 
               ? 'Bienvenido a Xmedia PRO. Crea tu primera cuenta de administrador para comenzar.' 
               : 'Crea y administra cuentas locales para tus invitados.'}
@@ -138,7 +167,7 @@ export default function AdminDashboard({ isSetup, onUserCreated }: { isSetup?: b
         </div>
         <button 
           onClick={() => setIsAdding(!isAdding)}
-          className={`p-2 rounded-lg transition-colors ${isAdding ? 'bg-zinc-800 text-zinc-100' : 'bg-emerald-500 text-zinc-950 hover:bg-emerald-600'}`}
+          className={`p-2 rounded-lg transition-colors ${isAdding ? (darkMode ? 'bg-zinc-800 text-zinc-100' : 'bg-zinc-200 text-zinc-900') : 'bg-emerald-500 text-zinc-950 hover:bg-emerald-600'}`}
         >
           {isAdding ? <XCircle className="w-5 h-5" /> : <UserPlus className="w-5 h-5" />}
         </button>
@@ -149,7 +178,7 @@ export default function AdminDashboard({ isSetup, onUserCreated }: { isSetup?: b
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           onSubmit={handleCreateUser} 
-          className="bg-zinc-900/50 p-6 rounded-2xl border border-emerald-500/30 flex flex-col gap-4 shadow-2xl"
+          className={`p-6 rounded-2xl border flex flex-col gap-4 shadow-2xl transition-colors duration-300 ${darkMode ? 'bg-zinc-900/50 border-emerald-500/30' : 'bg-white border-emerald-500/30'}`}
         >
           <div className="flex items-center gap-2 text-emerald-500 mb-2">
             <UserPlus className="w-4 h-4" />
@@ -158,33 +187,33 @@ export default function AdminDashboard({ isSetup, onUserCreated }: { isSetup?: b
           
           <div className="grid gap-4">
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-tight">Nombre de Usuario</label>
+              <label className={`text-[10px] font-bold uppercase tracking-tight transition-colors duration-300 ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Nombre de Usuario</label>
               <input 
                 type="text"
                 autoFocus
                 placeholder="ej: invitado_vip"
-                className="bg-zinc-950 border border-zinc-800 rounded-xl py-2.5 px-4 text-sm focus:outline-none focus:border-emerald-500/50 transition-colors"
+                className={`border rounded-xl py-2.5 px-4 text-sm focus:outline-none focus:border-emerald-500/50 transition-colors ${darkMode ? 'bg-zinc-950 border-zinc-800 text-white' : 'bg-zinc-50 border-zinc-200 text-zinc-900'}`}
                 value={newUsername}
                 onChange={(e) => setNewUsername(e.target.value)}
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-tight">Contraseña</label>
+              <label className={`text-[10px] font-bold uppercase tracking-tight transition-colors duration-300 ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Contraseña</label>
               <div className="relative">
                 <Key className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" />
                 <input 
                   type="password"
                   placeholder="••••••••"
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:border-emerald-500/50 transition-colors"
+                  className={`w-full border rounded-xl py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:border-emerald-500/50 transition-colors ${darkMode ? 'bg-zinc-950 border-zinc-800 text-white' : 'bg-zinc-50 border-zinc-200 text-zinc-900'}`}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                 />
               </div>
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-tight">Rol</label>
+              <label className={`text-[10px] font-bold uppercase tracking-tight transition-colors duration-300 ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Rol</label>
               <select 
-                className="bg-zinc-950 border border-zinc-800 rounded-xl py-2.5 px-4 text-sm focus:outline-none focus:border-emerald-500/50 transition-colors text-white"
+                className={`border rounded-xl py-2.5 px-4 text-sm focus:outline-none focus:border-emerald-500/50 transition-colors ${darkMode ? 'bg-zinc-950 border-zinc-800 text-white' : 'bg-zinc-50 border-zinc-200 text-zinc-900'}`}
                 value={newRole}
                 onChange={(e) => setNewRole(e.target.value as 'admin' | 'user')}
               >
@@ -193,43 +222,43 @@ export default function AdminDashboard({ isSetup, onUserCreated }: { isSetup?: b
               </select>
             </div>
             <div className="flex flex-col gap-1.5">
-              <label className="text-[10px] font-bold text-zinc-500 uppercase tracking-tight">Permisos de Archivos</label>
+              <label className={`text-[10px] font-bold uppercase tracking-tight transition-colors duration-300 ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Permisos de Archivos</label>
               <div className="grid grid-cols-2 gap-2">
-                <label className="flex items-center gap-2 p-2 bg-zinc-950 border border-zinc-800 rounded-lg cursor-pointer hover:border-emerald-500/30 transition-colors">
+                <label className={`flex items-center gap-2 p-2 border rounded-lg cursor-pointer hover:border-emerald-500/30 transition-colors ${darkMode ? 'bg-zinc-950 border-zinc-800' : 'bg-zinc-50 border-zinc-200'}`}>
                   <input 
                     type="checkbox" 
                     checked={newPermissions.images} 
                     onChange={(e) => setNewPermissions({...newPermissions, images: e.target.checked})}
                     className="accent-emerald-500"
                   />
-                  <span className="text-xs text-zinc-300">Imágenes</span>
+                  <span className={`text-xs transition-colors duration-300 ${darkMode ? 'text-zinc-300' : 'text-zinc-600'}`}>Imágenes</span>
                 </label>
-                <label className="flex items-center gap-2 p-2 bg-zinc-950 border border-zinc-800 rounded-lg cursor-pointer hover:border-emerald-500/30 transition-colors">
+                <label className={`flex items-center gap-2 p-2 border rounded-lg cursor-pointer hover:border-emerald-500/30 transition-colors ${darkMode ? 'bg-zinc-950 border-zinc-800' : 'bg-zinc-50 border-zinc-200'}`}>
                   <input 
                     type="checkbox" 
                     checked={newPermissions.videos} 
                     onChange={(e) => setNewPermissions({...newPermissions, videos: e.target.checked})}
                     className="accent-emerald-500"
                   />
-                  <span className="text-xs text-zinc-300">Videos</span>
+                  <span className={`text-xs transition-colors duration-300 ${darkMode ? 'text-zinc-300' : 'text-zinc-600'}`}>Videos</span>
                 </label>
-                <label className="flex items-center gap-2 p-2 bg-zinc-950 border border-zinc-800 rounded-lg cursor-pointer hover:border-emerald-500/30 transition-colors">
+                <label className={`flex items-center gap-2 p-2 border rounded-lg cursor-pointer hover:border-emerald-500/30 transition-colors ${darkMode ? 'bg-zinc-950 border-zinc-800' : 'bg-zinc-50 border-zinc-200'}`}>
                   <input 
                     type="checkbox" 
                     checked={newPermissions.audio} 
                     onChange={(e) => setNewPermissions({...newPermissions, audio: e.target.checked})}
                     className="accent-emerald-500"
                   />
-                  <span className="text-xs text-zinc-300">Audio</span>
+                  <span className={`text-xs transition-colors duration-300 ${darkMode ? 'text-zinc-300' : 'text-zinc-600'}`}>Audio</span>
                 </label>
-                <label className="flex items-center gap-2 p-2 bg-zinc-950 border border-zinc-800 rounded-lg cursor-pointer hover:border-emerald-500/30 transition-colors">
+                <label className={`flex items-center gap-2 p-2 border rounded-lg cursor-pointer hover:border-emerald-500/30 transition-colors ${darkMode ? 'bg-zinc-950 border-zinc-800' : 'bg-zinc-50 border-zinc-200'}`}>
                   <input 
                     type="checkbox" 
                     checked={newPermissions.all} 
                     onChange={(e) => setNewPermissions({...newPermissions, all: e.target.checked})}
                     className="accent-emerald-500"
                   />
-                  <span className="text-xs text-zinc-300">Todo (NAS Total)</span>
+                  <span className={`text-xs transition-colors duration-300 ${darkMode ? 'text-zinc-300' : 'text-zinc-600'}`}>Todo (NAS Total)</span>
                 </label>
               </div>
             </div>
@@ -262,7 +291,7 @@ export default function AdminDashboard({ isSetup, onUserCreated }: { isSetup?: b
             <span className="text-zinc-500 text-sm">Cargando usuarios...</span>
           </div>
         ) : users.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 gap-4 text-zinc-500 border-2 border-dashed border-zinc-900 rounded-3xl">
+          <div className={`flex flex-col items-center justify-center py-20 gap-4 text-zinc-500 border-2 border-dashed rounded-3xl transition-colors duration-300 ${darkMode ? 'border-zinc-900' : 'border-zinc-100'}`}>
             <Users className="w-12 h-12 opacity-10" />
             <p className="text-sm">No hay usuarios registrados</p>
           </div>
@@ -271,23 +300,23 @@ export default function AdminDashboard({ isSetup, onUserCreated }: { isSetup?: b
             {users.map((u) => (
               <div 
                 key={u.uid}
-                className={`p-4 rounded-2xl border transition-all ${u.status === 'active' ? 'bg-zinc-900/30 border-zinc-800/50' : 'bg-zinc-950 border-red-500/10 opacity-60'}`}
+                className={`p-4 rounded-2xl border transition-all ${u.status === 'active' ? (darkMode ? 'bg-zinc-900/30 border-zinc-800/50' : 'bg-white border-zinc-200 shadow-sm') : (darkMode ? 'bg-zinc-950 border-red-500/10 opacity-60' : 'bg-zinc-50 border-red-500/10 opacity-60')}`}
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center border ${u.role === 'admin' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500' : 'bg-zinc-950 border-zinc-800 text-zinc-500'}`}>
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center border transition-colors ${u.role === 'admin' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500' : (darkMode ? 'bg-zinc-950 border-zinc-800 text-zinc-500' : 'bg-zinc-50 border-zinc-200 text-zinc-400')}`}>
                       {u.role === 'admin' ? <Shield className="w-6 h-6" /> : <Users className="w-6 h-6" />}
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="text-sm font-bold text-zinc-100">{u.username}</h3>
+                        <h3 className={`text-sm font-bold transition-colors duration-300 ${darkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>{u.username}</h3>
                         {u.status === 'active' ? (
                           <CheckCircle2 className="w-3 h-3 text-emerald-500" />
                         ) : (
                           <XCircle className="w-3 h-3 text-red-500" />
                         )}
                       </div>
-                      <p className="text-[10px] text-zinc-500 uppercase tracking-widest font-medium">
+                      <p className={`text-[10px] uppercase tracking-widest font-medium transition-colors duration-300 ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>
                         {u.role === 'admin' ? 'Administrador' : 'Usuario'} • {u.status === 'active' ? 'Activo' : 'Desactivado'}
                       </p>
                     </div>
@@ -297,8 +326,19 @@ export default function AdminDashboard({ isSetup, onUserCreated }: { isSetup?: b
                     <div className="flex items-center gap-2">
                       <button 
                         disabled={actionLoading === u.uid}
+                        onClick={() => {
+                          setEditPermissionsUser(u);
+                          setEditPermissionsValue(u.permissions || { images: true, videos: true, audio: true, all: false });
+                        }}
+                        className={`p-2 hover:text-emerald-500 border rounded-lg transition-colors ${darkMode ? 'text-zinc-500 bg-zinc-950 border-zinc-800' : 'text-zinc-400 bg-zinc-50 border-zinc-200'}`}
+                        title="Editar Permisos"
+                      >
+                        <Shield className="w-4 h-4" />
+                      </button>
+                      <button 
+                        disabled={actionLoading === u.uid}
                         onClick={() => setResetPasswordUser(u)}
-                        className="p-2 text-zinc-500 hover:text-emerald-500 bg-zinc-950 border border-zinc-800 rounded-lg transition-colors"
+                        className={`p-2 hover:text-emerald-500 border rounded-lg transition-colors ${darkMode ? 'text-zinc-500 bg-zinc-950 border-zinc-800' : 'text-zinc-400 bg-zinc-50 border-zinc-200'}`}
                         title="Restablecer Contraseña"
                       >
                         <Key className="w-4 h-4" />
@@ -306,14 +346,14 @@ export default function AdminDashboard({ isSetup, onUserCreated }: { isSetup?: b
                       <button 
                         disabled={actionLoading === u.uid}
                         onClick={() => toggleStatus(u)}
-                        className={`p-2 rounded-lg transition-colors ${u.status === 'active' ? 'text-zinc-500 hover:text-red-500 bg-zinc-950 border border-zinc-800' : 'text-emerald-500 hover:bg-emerald-500/10 bg-emerald-500/5 border border-emerald-500/20'}`}
+                        className={`p-2 rounded-lg transition-colors ${u.status === 'active' ? (darkMode ? 'text-zinc-500 hover:text-red-500 bg-zinc-950 border border-zinc-800' : 'text-zinc-400 hover:text-red-500 bg-zinc-50 border border-zinc-200') : 'text-emerald-500 hover:bg-emerald-500/10 bg-emerald-500/5 border border-emerald-500/20'}`}
                       >
                         {actionLoading === u.uid ? <Loader2 className="w-4 h-4 animate-spin" /> : (u.status === 'active' ? <XCircle className="w-4 h-4" /> : <CheckCircle2 className="w-4 h-4" />)}
                       </button>
                       <button 
                         disabled={actionLoading === u.uid}
                         onClick={() => setDeleteConfirm(u)}
-                        className="p-2 text-zinc-600 hover:text-red-500 bg-zinc-950 border border-zinc-800 rounded-lg transition-colors"
+                        className={`p-2 hover:text-red-500 border rounded-lg transition-colors ${darkMode ? 'text-zinc-600 bg-zinc-950 border-zinc-800' : 'text-zinc-400 bg-zinc-50 border-zinc-200'}`}
                       >
                         {actionLoading === u.uid ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
                       </button>
@@ -329,21 +369,21 @@ export default function AdminDashboard({ isSetup, onUserCreated }: { isSetup?: b
       {/* Reset Password Modal */}
       {resetPasswordUser && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/60 backdrop-blur-sm">
-          <div className="w-full max-w-xs bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
-            <div className="p-4 border-b border-zinc-800 flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-400">Restablecer Contraseña</h3>
+          <div className={`w-full max-w-xs border rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200 ${darkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-zinc-200'}`}>
+            <div className={`p-4 border-b flex items-center justify-between ${darkMode ? 'border-zinc-800' : 'border-zinc-100'}`}>
+              <h3 className={`text-xs font-bold uppercase tracking-widest ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>Restablecer Contraseña</h3>
               <button onClick={() => setResetPasswordUser(null)} className="text-zinc-500 hover:text-zinc-100">
                 <XCircle className="w-4 h-4" />
               </button>
             </div>
             <div className="p-4 flex flex-col gap-4">
-              <p className="text-xs text-zinc-500">Nueva contraseña para <span className="text-zinc-100 font-bold">{resetPasswordUser.username}</span>:</p>
+              <p className={`text-xs ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Nueva contraseña para <span className={`font-bold ${darkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>{resetPasswordUser.username}</span>:</p>
               <div className="relative">
                 <Key className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" />
                 <input 
                   type="password"
                   placeholder="••••••••"
-                  className="w-full bg-zinc-950 border border-zinc-800 rounded-xl py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:border-emerald-500/50"
+                  className={`w-full border rounded-xl py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:border-emerald-500/50 ${darkMode ? 'bg-zinc-950 border-zinc-800 text-white' : 'bg-zinc-50 border-zinc-200 text-zinc-900'}`}
                   value={resetPasswordValue}
                   onChange={(e) => setResetPasswordValue(e.target.value)}
                   autoFocus
@@ -368,16 +408,87 @@ export default function AdminDashboard({ isSetup, onUserCreated }: { isSetup?: b
         </div>
       )}
 
+      {/* Edit Permissions Modal */}
+      {editPermissionsUser && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/60 backdrop-blur-sm">
+          <div className={`w-full max-w-xs border rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200 ${darkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-zinc-200'}`}>
+            <div className={`p-4 border-b flex items-center justify-between ${darkMode ? 'border-zinc-800' : 'border-zinc-100'}`}>
+              <h3 className={`text-xs font-bold uppercase tracking-widest ${darkMode ? 'text-zinc-400' : 'text-zinc-500'}`}>Editar Permisos</h3>
+              <button onClick={() => setEditPermissionsUser(null)} className="text-zinc-500 hover:text-zinc-100">
+                <XCircle className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 flex flex-col gap-4">
+              <p className={`text-xs ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Permisos para <span className={`font-bold ${darkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>{editPermissionsUser.username}</span>:</p>
+              
+              <div className="grid grid-cols-1 gap-2">
+                <label className={`flex items-center gap-2 p-2 border rounded-lg cursor-pointer hover:border-emerald-500/30 transition-colors ${darkMode ? 'bg-zinc-950 border-zinc-800' : 'bg-zinc-50 border-zinc-200'}`}>
+                  <input 
+                    type="checkbox" 
+                    checked={editPermissionsValue.images} 
+                    onChange={(e) => setEditPermissionsValue({...editPermissionsValue, images: e.target.checked})}
+                    className="accent-emerald-500"
+                  />
+                  <span className={`text-xs ${darkMode ? 'text-zinc-300' : 'text-zinc-600'}`}>Imágenes</span>
+                </label>
+                <label className={`flex items-center gap-2 p-2 border rounded-lg cursor-pointer hover:border-emerald-500/30 transition-colors ${darkMode ? 'bg-zinc-950 border-zinc-800' : 'bg-zinc-50 border-zinc-200'}`}>
+                  <input 
+                    type="checkbox" 
+                    checked={editPermissionsValue.videos} 
+                    onChange={(e) => setEditPermissionsValue({...editPermissionsValue, videos: e.target.checked})}
+                    className="accent-emerald-500"
+                  />
+                  <span className={`text-xs ${darkMode ? 'text-zinc-300' : 'text-zinc-600'}`}>Videos</span>
+                </label>
+                <label className={`flex items-center gap-2 p-2 border rounded-lg cursor-pointer hover:border-emerald-500/30 transition-colors ${darkMode ? 'bg-zinc-950 border-zinc-800' : 'bg-zinc-50 border-zinc-200'}`}>
+                  <input 
+                    type="checkbox" 
+                    checked={editPermissionsValue.audio} 
+                    onChange={(e) => setEditPermissionsValue({...editPermissionsValue, audio: e.target.checked})}
+                    className="accent-emerald-500"
+                  />
+                  <span className={`text-xs ${darkMode ? 'text-zinc-300' : 'text-zinc-600'}`}>Audio</span>
+                </label>
+                <label className={`flex items-center gap-2 p-2 border rounded-lg cursor-pointer hover:border-emerald-500/30 transition-colors ${darkMode ? 'bg-zinc-950 border-zinc-800' : 'bg-zinc-50 border-zinc-200'}`}>
+                  <input 
+                    type="checkbox" 
+                    checked={editPermissionsValue.all} 
+                    onChange={(e) => setEditPermissionsValue({...editPermissionsValue, all: e.target.checked})}
+                    className="accent-emerald-500"
+                  />
+                  <span className={`text-xs ${darkMode ? 'text-zinc-300' : 'text-zinc-600'}`}>Todo (NAS Total)</span>
+                </label>
+              </div>
+
+              <div className="flex gap-2 mt-2">
+                <button 
+                  onClick={() => setEditPermissionsUser(null)}
+                  className="flex-1 py-2 text-sm font-medium text-zinc-400 hover:text-zinc-100 transition-colors"
+                >
+                  Cancelar
+                </button>
+                <button 
+                  onClick={handleUpdatePermissions}
+                  className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-bold py-2 rounded-xl text-sm transition-colors"
+                >
+                  Guardar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Delete Confirmation Modal */}
       {deleteConfirm && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/60 backdrop-blur-sm">
-          <div className="w-full max-w-xs bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+          <div className={`w-full max-w-xs border rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200 ${darkMode ? 'bg-zinc-900 border-zinc-800' : 'bg-white border-zinc-200'}`}>
             <div className="p-6 text-center">
               <div className="w-12 h-12 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Trash2 className="w-6 h-6 text-red-500" />
               </div>
-              <h3 className="text-lg font-bold text-zinc-100 mb-2">¿Eliminar usuario?</h3>
-              <p className="text-sm text-zinc-500 mb-6">Esta acción no se puede deshacer. Se eliminará a "{deleteConfirm.username}".</p>
+              <h3 className={`text-lg font-bold mb-2 ${darkMode ? 'text-zinc-100' : 'text-zinc-900'}`}>¿Eliminar usuario?</h3>
+              <p className={`text-sm mb-6 ${darkMode ? 'text-zinc-500' : 'text-zinc-400'}`}>Esta acción no se puede deshacer. Se eliminará a "{deleteConfirm.username}".</p>
               <div className="flex gap-2">
                 <button 
                   onClick={() => setDeleteConfirm(null)}

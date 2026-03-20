@@ -1,0 +1,21 @@
+{
+  "name": "Xmedia PRO NAS",
+  "short_name": "Xmedia PRO",
+  "description": "Servidor NAS Multimedia Privado",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "https://picsum.photos/seed/nas/192/192",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://picsum.photos/seed/nas/512/512",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
